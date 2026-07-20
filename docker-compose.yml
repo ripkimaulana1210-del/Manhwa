@@ -1,0 +1,40 @@
+# Docker Compose for ManhwaAI
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: manhwai-backend
+    container_name: manhwai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ENGINE_BACKEND=diffusers
+      - DEVICE=cuda
+      - HF_HOME=/app/models/hf_cache
+    volumes:
+      - ./models:/app/models
+      - ./outputs:/app/outputs
+      - ./uploads:/app/uploads
+      - ./config:/app/config
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: manhwai-frontend
+    container_name: manhwai-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://localhost:8000
+    depends_on:
+      - backend
+    restart: unless-stopped

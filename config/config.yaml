@@ -1,0 +1,184 @@
+# ============================================================
+# ManhwaAI - AI Image-to-Image Manhwa/Anime Generator
+# ============================================================
+#
+# This is the root configuration file for ManhwaAI.
+# It defines backend, frontend, model, and engine settings.
+# All values can be overridden via environment variables (see .env).
+# ============================================================
+
+app:
+  name: "ManhwaAI"
+  version: "1.0.0"
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  # Comma separated list of allowed CORS origins
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+
+# ------------------------------------------------------------
+# Paths (relative to project root or absolute)
+# ------------------------------------------------------------
+paths:
+  models_dir: "models"
+  outputs_dir: "outputs"
+  uploads_dir: "uploads"
+  lora_dir: "models/loras"
+  controlnet_dir: "models/controlnet"
+  ipadapter_dir: "models/ipadapter"
+  gallery_db: "outputs/gallery.json"
+
+# ------------------------------------------------------------
+# Generation engine selection
+# Options: "diffusers" | "comfyui" | "auto1111"
+# "diffusers" runs models locally in-process.
+# "comfyui"    delegates to a local ComfyUI instance (HTTP API).
+# "auto1111"   delegates to a local Automatic1111 instance (HTTP API).
+# ------------------------------------------------------------
+engine:
+  backend: "diffusers"
+  # Used when backend == "comfyui"
+  comfyui_url: "http://127.0.0.1:8188"
+  # Used when backend == "auto1111"
+  auto1111_url: "http://127.0.0.1:7860"
+  # Default device; "auto" detects CUDA -> MPS -> CPU
+  device: "auto"
+  # Memory optimization knobs
+  use_fp16: true
+  use_xformers: true
+  enable_attention_slicing: true
+  enable_model_cpu_offload: false
+  enable_sequential_cpu_offload: false
+  # Max simultaneous in-process generations
+  max_workers: 1
+
+# ------------------------------------------------------------
+# Supported base models (switchable from UI)
+# repo: HuggingFace repo id or local path
+# type: one of flux | sdxl | illustrious | pony | noobai
+# ------------------------------------------------------------
+models:
+  - id: "flux-dev"
+    name: "Flux Dev"
+    type: "flux"
+    repo: "black-forest-labs/FLUX.1-dev"
+    default: true
+    supports_controlnet: false
+    supports_ipadapter: true
+  - id: "sdxl-base"
+    name: "SDXL 1.0"
+    type: "sdxl"
+    repo: "stabilityai/stable-diffusion-xl-base-1.0"
+    default: false
+    supports_controlnet: true
+    supports_ipadapter: true
+  - id: "illustrious-xl"
+    name: "Illustrious XL"
+    type: "illustrious"
+    repo: "OnomaAIResearch/Illustrious-xl-1.0"
+    default: false
+    supports_controlnet: true
+    supports_ipadapter: true
+  - id: "pony-diffusion"
+    name: "Pony Diffusion v6"
+    type: "pony"
+    repo: "ponyDiffusion/ponyDiffusionV6XL"
+    default: false
+    supports_controlnet: true
+    supports_ipadapter: true
+  - id: "noobai-xl"
+    name: "NoobAI XL"
+    type: "noobai"
+    repo: "LaxHarbinger/NoobAI-XL"
+    default: false
+    supports_controlnet: true
+    supports_ipadapter: true
+
+# ------------------------------------------------------------
+# ControlNet preprocessors
+# ------------------------------------------------------------
+controlnet:
+  preprocessors:
+    - id: "openpose"
+      name: "OpenPose"
+      type: "openpose"
+    - id: "canny"
+      name: "Canny"
+      type: "canny"
+    - id: "depth"
+      name: "Depth"
+      type: "depth"
+    - id: "lineart"
+      name: "Lineart"
+      type: "lineart"
+    - id: "softedge"
+      name: "SoftEdge"
+      type: "softedge"
+    - id: "scribble"
+      name: "Scribble"
+      type: "scribble"
+    - id: "normalmap"
+      name: "NormalMap"
+      type: "normalmap"
+
+# ------------------------------------------------------------
+# IP-Adapter presets
+# ------------------------------------------------------------
+ip_adapter:
+  presets:
+    - id: "faceid"
+      name: "Face ID"
+      type: "faceid"
+    - id: "faceplus"
+      name: "Face Plus"
+      type: "faceplus"
+    - id: "style"
+      name: "Style Reference"
+      type: "style"
+
+# ------------------------------------------------------------
+# Upscalers
+# ------------------------------------------------------------
+upscalers:
+  - id: "esrgan"
+    name: "ESRGAN"
+    scale: 4
+  - id: "ultrasharp"
+    name: "4x UltraSharp"
+    scale: 4
+  - id: "animesharp"
+    name: "AnimeSharp"
+    scale: 4
+
+# ------------------------------------------------------------
+# Default generation parameters
+# ------------------------------------------------------------
+defaults:
+  denoise_strength: 0.65
+  cfg_scale: 7.0
+  steps: 30
+  seed: -1
+  width: 1024
+  height: 1024
+  sampler: "dpmpp_2m"
+  batch_size: 1
+  upscale_factor: 2
+
+# ------------------------------------------------------------
+# UI / Settings
+# ------------------------------------------------------------
+ui:
+  theme: "dark"           # dark | light
+  language: "en"          # en | ko | ja
+  show_progress: true
+  enable_realtime: true
+
+# ------------------------------------------------------------
+# GPU / System
+# ------------------------------------------------------------
+system:
+  auto_detect_gpu: true
+  low_vram_mode: false
+  cache_models_in_memory: true
